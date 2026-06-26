@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Caso 15.1 - Facturación de Energía Eléctrica Tarifada</title>
+<style>
+  * { box-sizing: border-box; }
+ 
+  body {
+    font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    background: #1C1C1E;
+    background-image:
+      linear-gradient(135deg, rgba(55,138,221,0.05) 0%, transparent 40%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 12px);
+    color: #ECECE9;
+    margin: 0;
+    padding: 2.5rem 1rem;
+    display: flex;
+    justify-content: center;
+  }
+ 
+  .container { width: 100%; max-width: 680px; }
+ 
+  .eyebrow {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: #378ADD; font-weight: 700; margin: 0 0 6px;
+  }
+  h1 {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 26px; font-weight: 700; margin: 0 0 6px; color: #FAF7F0;
+  }
+  .subtitle { font-size: 14px; color: #9C9C96; margin: 0 0 1.75rem; line-height: 1.5; }
+ 
+  .steps { display: flex; gap: 6px; margin-bottom: 1.75rem; }
+  .step-pill {
+    flex: 1; padding: 10px 6px; text-align: center; font-size: 11px;
+    letter-spacing: 0.03em; border-radius: 6px; background: #28282A;
+    color: #6E6E68; transition: all .25s; border: 1px solid #34342F;
+  }
+  .step-pill.active {
+    background: #1A2C3D; color: #378ADD; border: 1px solid #378ADD;
+    font-weight: 700;
+  }
+ 
+  .card {
+    background: #28282A; border: 1px solid #34342F; border-radius: 10px;
+    padding: 1.25rem 1.4rem; margin-bottom: 1.1rem;
+  }
+  .card-title {
+    font-size: 12px; color: #9C9C96; margin: 0 0 14px; font-weight: 700;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before {
+    content: ''; display: inline-block; width: 4px; height: 4px;
+    background: #378ADD; border-radius: 50%;
+  }
+ 
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label { font-size: 11px; color: #6E6E68; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+ 
+  input {
+    width: 100%; font-family: 'Courier New', monospace; font-size: 14px;
+    padding: 10px 12px; border: 1px solid #3E3E38; border-radius: 6px;
+    background: #1C1C1E; color: #ECECE9;
+  }
+  input:focus {
+    outline: none; border-color: #378ADD; box-shadow: 0 0 0 3px rgba(55,138,221,0.15);
+  }
+ 
+  button {
+    width: 100%; font-weight: 700; font-size: 13px; letter-spacing: 0.03em;
+    text-transform: uppercase; padding: 13px; border: none; border-radius: 6px;
+    background: #378ADD; color: #08182B; cursor: pointer; transition: background .15s, transform .1s;
+  }
+  button:hover { background: #5DA0E6; }
+  button:active { transform: scale(0.985); }
+ 
+  .row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #34342F; }
+  .row:last-child { border-bottom: none; }
+  .row .label { color: #9C9C96; font-size: 13px; }
+  .row .value { font-size: 13px; font-family: 'Courier New', monospace; color: #ECECE9; }
+  .row .value.accent { color: #378ADD; font-weight: 700; font-size: 15px; }
+ 
+  .val-row {
+    display: flex; align-items: center; gap: 10px; border-radius: 6px;
+    padding: 10px 14px; margin-bottom: 8px; font-size: 13px;
+  }
+  .val-ok { background: rgba(99,153,34,0.12); color: #97C459; border: 1px solid rgba(99,153,34,0.25); }
+  .val-fail { background: rgba(226,75,74,0.12); color: #F09595; border: 1px solid rgba(226,75,74,0.25); }
+  .val-icon { font-weight: 700; width: 16px; text-align: center; }
+ 
+  .persist-block {
+    background: #1C1C1E; border-radius: 6px; padding: 0.9rem 1.1rem;
+    margin-bottom: 10px; font-family: 'Courier New', monospace; font-size: 13px;
+    border: 1px solid #34342F;
+  }
+  .persist-label { font-size: 11px; color: #6E6E68; margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .persist-block p { margin: 2px 0; color: #B5B5AE; }
+ 
+  .insert-block {
+    background: rgba(99,153,34,0.1); border: 1px solid rgba(99,153,34,0.25);
+    border-radius: 6px; padding: 0.9rem 1.1rem;
+  }
+  .insert-label { font-size: 11px; color: #97C459; margin: 0 0 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .insert-fields { font-size: 13px; font-family: 'Courier New', monospace; color: #C0DD97; line-height: 1.7; }
+ 
+  .factura {
+    background: #FAF7F0; border-radius: 10px; padding: 1.5rem;
+    color: #1C1C1E; position: relative; overflow: hidden;
+  }
+  .factura::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: repeating-linear-gradient(90deg, #378ADD 0, #378ADD 10px, transparent 10px, transparent 20px);
+  }
+  .factura-header {
+    text-align: center; border-bottom: 2px dashed #D3D1C7; padding-bottom: 12px; margin-bottom: 14px;
+  }
+  .factura-header .empresa {
+    font-family: 'Georgia', serif; font-size: 17px; font-weight: 700; margin: 0; color: #1C1C1E;
+  }
+  .factura-header .ok {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; color: #27500A; margin: 8px 0 0; font-weight: 700;
+    background: #EAF3DE; padding: 4px 12px; border-radius: 100px;
+  }
+  .factura-rows { font-family: 'Courier New', monospace; font-size: 13px; }
+  .factura-rows .row { border-bottom: 1px dashed #E0DED5; }
+  .factura-rows .row .label { color: #5F5E5A; }
+  .factura-rows .row .value { color: #1C1C1E; }
+  .factura-total {
+    border-top: 2px dashed #D3D1C7; margin-top: 12px; padding-top: 12px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .factura-total .label { font-size: 13px; color: #5F5E5A; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .factura-total .value { font-size: 26px; font-weight: 700; font-family: 'Georgia', serif; color: #1C1C1E; }
+ 
+  .error-box {
+    background: rgba(226,75,74,0.1); border: 1px solid rgba(226,75,74,0.3);
+    border-radius: 10px; padding: 1rem 1.25rem;
+  }
+  .error-box p { color: #F09595; margin: 0; font-weight: 700; font-size: 13px; }
+ 
+  .hidden { display: none; }
+ 
+  @media (max-width: 480px) {
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+ 
+  <p class="eyebrow">Bloque 15 · Caso 15.1</p>
+  <h1>Facturación de energía eléctrica tarifada</h1>
+  <p class="subtitle">Emisión de facturas residenciales según el consumo medido en kWh, validado contra el cliente y calculado con tarifa e IVA.</p>
+ 
+  <div class="steps">
+    <div id="step-1" class="step-pill active">1 · Acción</div>
+    <div id="step-2" class="step-pill">2 · Validación</div>
+    <div id="step-3" class="step-pill">3 · Persistencia</div>
+    <div id="step-4" class="step-pill">4 · Retorno</div>
+  </div>
+ 
+  <div class="card">
+    <p class="card-title">El empleado ingresa la lectura del medidor</p>
+    <div class="grid2">
+      <div class="field">
+        <label>ID cliente</label>
+        <input id="id_cliente" type="text" value="102">
+      </div>
+      <div class="field">
+        <label>Período</label>
+        <input id="periodo" type="text" value="Junio 2026">
+      </div>
+      <div class="field">
+        <label>Lectura anterior (kWh)</label>
+        <input id="lectura_anterior" type="number" value="1200">
+      </div>
+      <div class="field">
+        <label>Lectura actual (kWh)</label>
+        <input id="lectura_actual" type="number" value="1450">
+      </div>
+    </div>
+    <button id="btn-generar">Generar factura</button>
+  </div>
+ 
+  <div id="log-validacion" class="hidden" style="margin-bottom:1.1rem;">
+    <p class="card-title">Lógica y validación</p>
+    <div id="val-rows"></div>
+  </div>
+ 
+  <div id="log-calculo" class="card hidden">
+    <p class="card-title">Procesamiento matemático</p>
+    <div id="calc-rows"></div>
+  </div>
+ 
+  <div id="log-persistencia" class="hidden" style="margin-bottom:1.1rem;">
+    <p class="card-title">Persistencia en base de datos</p>
+    <div class="persist-block">
+      <p class="persist-label">Consultas previas</p>
+      <p>SELECT * FROM clientes WHERE id_cliente = ?</p>
+      <p>SELECT * FROM tarifas WHERE vigente = true</p>
+    </div>
+    <div class="insert-block">
+      <p class="insert-label">INSERT INTO facturas</p>
+      <div id="insert-fields" class="insert-fields"></div>
+    </div>
+  </div>
+ 
+  <div id="factura" class="factura hidden">
+    <div class="factura-header">
+      <p class="empresa">Empresa eléctrica</p>
+      <span class="ok">✓ Factura generada correctamente</span>
+    </div>
+    <div id="factura-rows" class="factura-rows"></div>
+    <div class="factura-total">
+      <span class="label">Total a pagar</span>
+      <span id="factura-total" class="value"></span>
+    </div>
+  </div>
+ 
+  <div id="error-box" class="error-box hidden">
+    <p id="error-msg"></p>
+  </div>
+ 
+</div>
+ 
+<script>
+const TARIFA = 120;
+const IVA = 0.21;
+ 
+function row(label, value, accent) {
+  return '<div class="row"><span class="label">' + label + '</span><span class="value' + (accent ? ' accent' : '') + '">' + value + '</span></div>';
+}
+ 
+function valRow(ok, text) {
+  const cls = ok ? 'val-ok' : 'val-fail';
+  const symbol = ok ? '✓' : '✕';
+  return '<div class="val-row ' + cls + '"><span class="val-icon">' + symbol + '</span><span>' + text + '</span></div>';
+}
+ 
+function setStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('step-' + i).classList.toggle('active', i <= n);
+  }
+}
+ 
+document.getElementById('btn-generar').addEventListener('click', function () {
+  document.getElementById('log-validacion').classList.add('hidden');
+  document.getElementById('log-calculo').classList.add('hidden');
+  document.getElementById('log-persistencia').classList.add('hidden');
+  document.getElementById('factura').classList.add('hidden');
+  document.getElementById('error-box').classList.add('hidden');
+ 
+  const idCliente = document.getElementById('id_cliente').value.trim();
+  const periodo = document.getElementById('periodo').value.trim();
+  const anterior = parseFloat(document.getElementById('lectura_anterior').value);
+  const actual = parseFloat(document.getElementById('lectura_actual').value);
+ 
+  setStep(2);
+  const valBox = document.getElementById('log-validacion');
+  const valRows = document.getElementById('val-rows');
+  valRows.innerHTML = '';
+  valBox.classList.remove('hidden');
+ 
+  const clienteExiste = idCliente === '102';
+  valRows.innerHTML += valRow(clienteExiste, clienteExiste
+    ? 'Cliente encontrado en la tabla clientes (id ' + idCliente + ')'
+    : 'Cliente no encontrado');
+ 
+  if (!clienteExiste) {
+    document.getElementById('error-box').classList.remove('hidden');
+    document.getElementById('error-msg').innerHTML = 'Estado: error · Mensaje: "Cliente no encontrado"';
+    return;
+  }
+ 
+  const lecturaValida = actual > anterior;
+  valRows.innerHTML += valRow(lecturaValida, lecturaValida
+    ? 'Lectura actual (' + actual + ') mayor que la anterior (' + anterior + ')'
+    : 'La lectura ingresada es inválida');
+ 
+  if (!lecturaValida) {
+    document.getElementById('error-box').classList.remove('hidden');
+    document.getElementById('error-msg').innerHTML = 'Estado: error · Mensaje: "La lectura ingresada es inválida"';
+    return;
+  }
+ 
+  const consumo = actual - anterior;
+  const subtotal = consumo * TARIFA;
+  const iva = Math.round(subtotal * IVA);
+  const total = subtotal + iva;
+ 
+  const calcRows = document.getElementById('calc-rows');
+  calcRows.innerHTML =
+    row('Consumo', actual + ' − ' + anterior + ' = ' + consumo + ' kWh') +
+    row('Tarifa', consumo + ' kWh × $' + TARIFA + ' = $' + subtotal.toLocaleString('es-AR')) +
+    row('IVA (21%)', '$' + subtotal.toLocaleString('es-AR') + ' × 0,21 = $' + iva.toLocaleString('es-AR')) +
+    row('Total', '$' + subtotal.toLocaleString('es-AR') + ' + $' + iva.toLocaleString('es-AR') + ' = $' + total.toLocaleString('es-AR'), true);
+  document.getElementById('log-calculo').classList.remove('hidden');
+ 
+  setStep(3);
+  document.getElementById('insert-fields').innerHTML =
+    'id_cliente = ' + idCliente + '<br>periodo = ' + periodo + '<br>consumo = ' + consumo +
+    '<br>subtotal = ' + subtotal + '<br>iva = ' + iva + '<br>total = ' + total;
+  document.getElementById('log-persistencia').classList.remove('hidden');
+ 
+  setStep(4);
+  document.getElementById('factura-rows').innerHTML =
+    row('Cliente', '#' + idCliente) +
+    row('Período', periodo) +
+    row('Lectura anterior', anterior + ' kWh') +
+    row('Lectura actual', actual + ' kWh') +
+    row('Consumo registrado', consumo + ' kWh') +
+    row('Subtotal', '$' + subtotal.toLocaleString('es-AR')) +
+    row('IVA (21%)', '$' + iva.toLocaleString('es-AR'));
+  document.getElementById('factura-total').textContent = '$' + total.toLocaleString('es-AR');
+  document.getElementById('factura').classList.remove('hidden');
+});
+</script>
+</body>
+</html>
+ 
